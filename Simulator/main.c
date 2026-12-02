@@ -50,26 +50,28 @@ DWORD WINAPI consumer_thread(LPVOID argument) {
 
     int processed = 0;
     int rejected = 0;
+    int anomalies = 0;
 
     while (queue_pop(thread_data->queue, &data)) {
+    if (validate_telemetry(data)) {
 
-        if (validate_telemetry(data)) {
+    anomalies += detect_anomalies(data);
 
-            detect_anomalies(data);
+    processed++;
 
-            processed++;
+} else {
 
-        } else {
+    printf("[ERROR] Invalid telemetry received.\n");
 
-            printf("[ERROR] Invalid telemetry received.\n");
-
-            rejected++;
-        }
+    rejected++;
+}
     }
 
+    
     printf("\nProcessing complete.\n");
     printf("Valid readings: %d\n", processed);
     printf("Rejected readings: %d\n", rejected);
+    printf("Anomalies detected: %d\n", anomalies);
 
     return 0;
 }
