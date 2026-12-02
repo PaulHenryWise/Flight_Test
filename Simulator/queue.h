@@ -13,6 +13,7 @@ typedef struct {
     int front;
     int rear;
     int count;
+    int closed;
 
     CRITICAL_SECTION lock;
     CONDITION_VARIABLE not_empty;
@@ -22,9 +23,11 @@ typedef struct {
 
 void queue_init(TelemetryQueue *queue);
 
-void queue_push(TelemetryQueue *queue, Telemetry data);
+int queue_push(TelemetryQueue *queue, Telemetry data);
 
-Telemetry queue_pop(TelemetryQueue *queue);
+int queue_pop(TelemetryQueue *queue, Telemetry *data);
+
+void queue_close(TelemetryQueue *queue);
 
 void queue_destroy(TelemetryQueue *queue);
 
